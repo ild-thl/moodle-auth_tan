@@ -1,2 +1,2 @@
 # authtan
-Moodle Auth TAN Verfahren
+Moodle Authentication with TAN and Upgrade Option
