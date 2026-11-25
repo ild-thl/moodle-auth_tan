@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="auth/tan/db" VERSION="20261105" COMMENT="Auth TAN database structure with IP protection">
+  <TABLES>
+    <TABLE NAME="auth_tan_sessions" COMMENT="Stores TAN mappings to ghost users and tracks IP for rate limiting">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="tanhash" TYPE="char" LENGTH="64" NOTNULL="true" COMMENT="SHA256 hash of the TAN"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" COMMENT="Moodle user ID of the ghost user"/>
+        <FIELD NAME="ip" TYPE="char" LENGTH="45" NOTNULL="true" DEFAULT="" COMMENT="Client IP address for rate limiting"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="tanhash" TYPE="unique" FIELDS="tanhash"/>
+      </KEYS>
+    </TABLE>
+  </TABLES>
+</XMLDB>
