@@ -2,14 +2,16 @@
 require_once('../../config.php');
 
 require_login();
+$PAGE->set_cacheable(false);
+if (!is_enabled_auth('tan')) { throw new moodle_exception('disabled', 'auth_tan'); }
 
 global $USER, $SESSION, $OUTPUT, $PAGE, $SITE;
 
-$fallbackcourseid = (int)(get_config('auth_tan', 'targetcourseid') ?: 1);
+$fallbackcourseid = (int)($SESSION->auth_tan_courseid ?? get_config('auth_tan', 'targetcourseid') ?: 1);
 
 // Reguläre oder bereits upgegradete Nutzer brauchen die TAN-Erinnerung nicht.
 if ($USER->auth !== 'tan') {
-    redirect(new moodle_url('/course/view.php', ['id' => $fallbackcourseid]));
+    redirect(($fallbackcourseid > SITEID ? new moodle_url('/course/view.php', ['id' => $fallbackcourseid]) : new moodle_url('/my/')));
 }
 
 $context = context_system::instance();
@@ -19,12 +21,15 @@ $PAGE->set_pagelayout('standard');
 $PAGE->set_title(get_string('remindertitle', 'auth_tan'));
 $PAGE->set_heading($SITE->fullname);
 
-$tanplain = (!empty($SESSION->auth_tan_current_tan) && is_string($SESSION->auth_tan_current_tan))
+$tanplain = (!empty($SESSION->auth_tan_current_tan) && \auth_tan\local\tan_manager::normalise($SESSION->auth_tan_current_tan))
     ? $SESSION->auth_tan_current_tan
     : '';
 
+if ($tanplain !== '' && !$DB->record_exists('auth_tan_sessions', ['userid' => $USER->id,
+        'tanhash' => \auth_tan\local\tan_manager::hash($tanplain)])) { $tanplain = ''; }
+
 $upgradeurl = new moodle_url('/auth/tan/upgrade.php');
-$courseurl = new moodle_url('/course/view.php', ['id' => $fallbackcourseid]);
+$courseurl = ($fallbackcourseid > SITEID ? new moodle_url('/course/view.php', ['id' => $fallbackcourseid]) : new moodle_url('/my/'));
 
 echo $OUTPUT->header();
 echo $OUTPUT->box_start('generalbox text-center');

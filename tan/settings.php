@@ -6,7 +6,7 @@ if ($ADMIN->fulltree) {
         'auth_tan/targetcourseid',
         get_string('targetcourseid', 'auth_tan'),
         get_string('targetcourseid_desc', 'auth_tan'),
-        '2',
+        '0',
         PARAM_INT
     ));
 
@@ -47,14 +47,20 @@ $settings->add(new admin_setting_configtext(
     PARAM_INT
 ));
 
-// Aufbewahrungsdauer inaktiver TAN-Zugänge (Standard: 2 Tage, intern in Sekunden gespeichert).
+// Aufbewahrungsdauer inaktiver TAN-Zugänge (Standard: 90 Tage, intern in Sekunden gespeichert).
 $settings->add(new admin_setting_configduration(
     'auth_tan/cleanup_inactivity',
     get_string('cleanup_inactivity', 'auth_tan'),
     get_string('cleanup_inactivity_desc', 'auth_tan'),
-    2 * DAYSECS,
+    90 * DAYSECS,
     DAYSECS
 ));
 
+foreach (['cleanup_unused' => 7 * DAYSECS, 'cleanup_progress' => 365 * DAYSECS] as $key => $default) {
+    $settings->add(new admin_setting_configduration('auth_tan/' . $key, get_string($key, 'auth_tan'), '', $default, DAYSECS));
+}
+$settings->add(new admin_setting_configtext('auth_tan/progress_threshold', get_string('progress_threshold', 'auth_tan'), '', 2, PARAM_INT));
+$settings->add(new admin_setting_configcheckbox('auth_tan/cleanup_dryrun', get_string('cleanup_dryrun', 'auth_tan'), '', 1));
+$settings->add(new admin_setting_configtext('auth_tan/global_generate_limit', get_string('global_generate_limit', 'auth_tan'), '', 300, PARAM_INT));
 }
 
